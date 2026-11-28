@@ -9,6 +9,8 @@ export class HttpError extends Error {
   constructor(
     public status: number,
     public code: string,
+    /** Extra fields merged into the JSON error body, e.g. `{ row: 2 }`. */
+    public extra?: Record<string, unknown>,
   ) {
     super(code);
   }
@@ -29,7 +31,7 @@ export function route<P = Record<string, string>>(
       return NextResponse.json(result ?? { ok: true });
     } catch (err) {
       if (err instanceof HttpError) {
-        return NextResponse.json({ error: err.code }, { status: err.status });
+        return NextResponse.json({ error: err.code, ...err.extra }, { status: err.status });
       }
       if (err instanceof ZodError) {
         return NextResponse.json(

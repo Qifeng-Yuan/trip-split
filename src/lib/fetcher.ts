@@ -4,6 +4,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
+    /** Full error body, e.g. `{ error, row }` for batch requests. */
+    public data: Record<string, unknown> = {},
   ) {
     super(code);
   }
@@ -24,7 +26,10 @@ export async function api<T = unknown>(
     body: json !== undefined ? JSON.stringify(json) : rest.body,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "server_error");
+  if (!res.ok) {
+    const body = data as Record<string, unknown>;
+    throw new ApiError(res.status, (body.error as string) ?? "server_error", body);
+  }
   return data as T;
 }
 
