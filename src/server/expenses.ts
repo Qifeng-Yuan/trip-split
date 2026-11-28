@@ -8,8 +8,7 @@ import { memberIdsOf, publicUserColumns } from "./groups";
 const { expenses, expenseShares, settlements, users } = schema;
 
 /** Turn validated input into share rows, checking everyone involved is a group member. */
-async function buildShares(groupId: string, input: ExpenseInput): Promise<ShareInput[]> {
-  const members = await memberIdsOf(groupId);
+function buildShares(members: Set<string>, input: ExpenseInput): ShareInput[] {
   if (!members.has(input.paidById)) throw new HttpError(400, "payer_not_member");
 
   let shares: ShareInput[];
@@ -106,25 +105,56 @@ export async function getExpense(expenseId: string) {
   };
 }
 
+async function insertExpense(
+  tx: Tx,
+  groupId: string,
+  userId: string,
+  input: ExpenseInput,
+  shares: ShareInput[],
+) {
+  const [expense] = await tx
+    .insert(expenses)
+    .values({
+      groupId,
+      title: input.title,
+      amountMinor: input.amountMinor,
+      currency: input.currency,
+      splitMode: input.splitMode,
+      paidById: input.paidById,
+      createdById: userId,
+      spentAt: input.spentAt,
+      note: input.note ?? null,
+    })
+    .returning();
+  await insertShares(tx, expense.id, shares);
+  return expense;
+}
+
 export async function createExpense(groupId: string, userId: string, input: ExpenseInput) {
-  const shares = await buildShares(groupId, input);
+  const shares = buildShares(await memberIdsOf(groupId), input);
+  return db.transaction((tx) => insertExpense(tx, groupId, userId, input, shares));
+}
+
+/**
+ * Create several expenses at once. All-or-nothing: if any row is invalid nothing is saved,
+ * and the error carries the 0-based `row` index so the UI can point at it.
+ */
+export async function createExpensesBatch(groupId: string, userId: string, inputs: ExpenseInput[]) {
+  const members = await memberIdsOf(groupId);
+  const prepared = inputs.map((input, row) => {
+    try {
+      return { input, shares: buildShares(members, input) };
+    } catch (err) {
+      if (err instanceof HttpError) throw new HttpError(err.status, err.code, { row });
+      throw err;
+    }
+  });
   return db.transaction(async (tx) => {
-    const [expense] = await tx
-      .insert(expenses)
-      .values({
-        groupId,
-        title: input.title,
-        amountMinor: input.amountMinor,
-        currency: input.currency,
-        splitMode: input.splitMode,
-        paidById: input.paidById,
-        createdById: userId,
-        spentAt: input.spentAt,
-        note: input.note ?? null,
-      })
-      .returning();
-    await insertShares(tx, expense.id, shares);
-    return expense;
+    const created = [];
+    for (const { input, shares } of prepared) {
+      created.push(await insertExpense(tx, groupId, userId, input, shares));
+    }
+    return created;
   });
 }
 
@@ -147,7 +177,7 @@ async function loadOwned(expenseId: string, userId: string) {
 export async function updateExpense(expenseId: string, userId: string, input: ExpenseInput) {
   const expense = await loadOwned(expenseId, userId);
   await assertEditable(expenseId, expense.paidById);
-  const shares = await buildShares(expense.groupId, input);
+  const shares = buildShares(await memberIdsOf(expense.groupId), input);
   return db.transaction(async (tx) => {
     const [updated] = await tx
       .update(expenses)

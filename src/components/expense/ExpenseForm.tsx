@@ -132,7 +132,14 @@ function ExpenseFormInner({
       <Link href={`/groups/${groupId}`} className="text-sm text-stone-500 hover:text-stone-800">
         ← {group.destination}
       </Link>
-      <h1 className="text-xl font-bold">{existing ? t("edit") : t("addExpense")}</h1>
+      <div className="flex items-baseline justify-between gap-2">
+        <h1 className="text-xl font-bold">{existing ? t("edit") : t("addExpense")}</h1>
+        {!existing && (
+          <Link href={`/groups/${groupId}/expenses/batch`} className="text-sm text-brand-600">
+            {t("batchLink")}
+          </Link>
+        )}
+      </div>
 
       {!existing && (
         <ReceiptScanner

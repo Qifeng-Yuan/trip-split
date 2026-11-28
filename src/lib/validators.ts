@@ -39,6 +39,11 @@ export const expenseInput = z.object({
 });
 export type ExpenseInput = z.infer<typeof expenseInput>;
 
+export const MAX_BATCH = 50;
+export const expenseBatchInput = z.object({
+  expenses: z.array(expenseInput).min(1).max(MAX_BATCH),
+});
+
 export const settleInput = z.object({
   /** Omit to tick / untick the whole expense. */
   userId: z.string().min(1).optional(),
