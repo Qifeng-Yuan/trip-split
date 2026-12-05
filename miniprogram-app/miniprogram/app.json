@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/group/group",
+    "pages/group-edit/group-edit",
+    "pages/expense/expense",
+    "pages/expense-edit/expense-edit",
+    "pages/batch/batch",
+    "pages/join/join",
+    "pages/profile/profile",
+    "pages/help/help"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0f7564",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "旅行 AA",
+    "backgroundColor": "#f5f5f4"
+  },
+  "usingComponents": {
+    "avatar": "/components/avatar/avatar"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

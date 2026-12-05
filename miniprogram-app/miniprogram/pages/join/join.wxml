@@ -1,0 +1,8 @@
+<view class="container center" style="padding-top:240rpx">
+  <view style="font-size:120rpx">🧳</view>
+  <view wx:if="{{!failed}}" class="muted mt">{{t.joining}}</view>
+  <block wx:else>
+    <view class="mt mb">{{t.joinFailed}}</view>
+    <button class="btn btn-primary" bindtap="home">{{t.backHome}}</button>
+  </block>
+</view>

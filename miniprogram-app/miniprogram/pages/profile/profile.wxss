@@ -1,0 +1,10 @@
+.avatar-btn {
+  padding: 0;
+  margin: 0;
+  background: none;
+  line-height: 1;
+  width: auto;
+}
+.avatar-btn::after {
+  border: none;
+}

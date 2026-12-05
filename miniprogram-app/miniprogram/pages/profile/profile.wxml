@@ -1,0 +1,29 @@
+<view class="container">
+  <view class="card">
+    <view class="row gap field">
+      <view class="label" style="width:120rpx;margin:0">{{t.avatar}}</view>
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <avatar user="{{user}}" size="{{112}}" />
+      </button>
+    </view>
+    <view class="row gap field">
+      <view class="label" style="width:120rpx;margin:0">{{t.nickname}}</view>
+      <input class="input flex1" type="nickname" value="{{nickname}}" maxlength="20" placeholder="{{t.nicknamePlaceholder}}" bindinput="onNickname" bindblur="onNickname" />
+    </view>
+    <view wx:if="{{message}}" class="small mb {{ok ? 'green' : 'red'}}">{{message}}</view>
+    <button class="btn btn-primary btn-block" disabled="{{busy}}" bindtap="save">{{busy ? t.saving : t.save}}</button>
+  </view>
+
+  <view class="card row between">
+    <text class="label" style="margin:0">{{t.language}}</text>
+    <view class="seg">
+      <view class="seg-item {{lang === 'zh' ? 'active' : ''}}" data-lang="zh" bindtap="setLang">中文</view>
+      <view class="seg-item {{lang === 'en' ? 'active' : ''}}" data-lang="en" bindtap="setLang">English</view>
+    </view>
+  </view>
+
+  <view class="card row between" bindtap="goHelp">
+    <text>❓ {{t.help}}</text>
+    <text class="muted">›</text>
+  </view>
+</view>

@@ -7,6 +7,8 @@ A small bilingual (中文 / English) expense-splitting app for trips with friend
 
 ---
 
+> 📱 还有**微信小程序版**（大陆可直接使用），代码和上线步骤见 [`miniprogram-app/`](./miniprogram-app/README.md)。
+
 ## 功能 Features
 
 |              |                                                                                                                                                                         |
@@ -85,6 +87,8 @@ src/
   lib/              纯函数：金额、分摊、轧差、OCR 解析、校验
   i18n/             中英文字典 + Provider
 drizzle/            SQL 迁移
+miniprogram-app/    微信小程序版（原生小程序 + 云开发）
+scripts/            构建脚本（小程序共享代码）
 tests/              Vitest 单元测试
 ```
 

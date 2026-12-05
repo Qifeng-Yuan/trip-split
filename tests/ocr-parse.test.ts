@@ -24,3 +24,10 @@ describe("parseOcrText", () => {
     expect(r.currency).toBe("CNY");
   });
 });
+
+describe("parseOcrText line handling", () => {
+  it("does not glue CJK text across line breaks", () => {
+    const r = parseOcrText("海底捞\n合计 ￥356.00");
+    expect(r.merchant).toBe("海底捞");
+  });
+});

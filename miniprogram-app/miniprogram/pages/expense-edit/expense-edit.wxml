@@ -1,0 +1,91 @@
+<view class="container">
+  <view wx:if="{{!loaded}}" class="muted center">{{t.loading}}</view>
+  <block wx:else>
+    <view wx:if="{{!expenseId}}" class="row mb" style="justify-content:flex-end">
+      <text class="link small" bindtap="goBatch">{{t.batchLink}}</text>
+    </view>
+
+    <view wx:if="{{!expenseId}}" class="card" style="background:#effaf7;border-style:dashed;border-color:#7cc7b8">
+      <button class="btn btn-secondary btn-block" disabled="{{scanning}}" bindtap="scan">{{scanning ? t.scanning : t.scanReceipt}}</button>
+      <view class="muted small mt">{{t.scanHint}}</view>
+      <view wx:if="{{scanAmounts.length}}" class="mt">
+        <view class="muted small mb">{{t.scanResult}}</view>
+        <text wx:for="{{scanAmounts}}" wx:key="*this" class="chip on" data-amount="{{item}}" bindtap="useAmount">{{item}}</text>
+      </view>
+      <view wx:if="{{scanMeta}}" class="muted small">{{scanMeta}}</view>
+      <view wx:if="{{scanMessage}}" class="amber small mt">{{scanMessage}}</view>
+    </view>
+
+    <view class="card">
+      <view class="field">
+        <view class="label">{{t.expenseTitle}}</view>
+        <input class="input" value="{{title}}" maxlength="100" placeholder="{{t.expenseTitlePlaceholder}}" bindinput="onTitle" />
+      </view>
+      <view class="row gap field">
+        <view class="flex1">
+          <view class="label">{{t.amount}}</view>
+          <input class="input bold" type="digit" value="{{amount}}" placeholder="0.00" bindinput="onAmount" />
+        </view>
+        <view style="width:200rpx">
+          <view class="label">{{t.currency}}</view>
+          <picker range="{{currencies}}" value="{{currencyIndex}}" bindchange="onCurrency">
+            <view class="picker">{{currencies[currencyIndex]}}</view>
+          </picker>
+        </view>
+      </view>
+      <view wx:if="{{amountError}}" class="error">{{amountError}}</view>
+      <view class="row gap">
+        <view class="flex1">
+          <view class="label">{{t.payer}}</view>
+          <picker range="{{memberNames}}" value="{{payerIndex}}" bindchange="onPayer">
+            <view class="picker ellipsis">{{memberNames[payerIndex]}}</view>
+          </picker>
+        </view>
+        <view class="flex1">
+          <view class="label">{{t.date}}</view>
+          <picker mode="date" value="{{spentAt}}" bindchange="onDate">
+            <view class="picker">{{spentAt}}</view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="row between mb">
+        <text class="label" style="margin:0">{{t.splitMode}}</text>
+        <view class="seg">
+          <view class="seg-item {{mode === 'EQUAL' ? 'active' : ''}}" data-mode="EQUAL" bindtap="setMode">{{t.splitEqual}}</view>
+          <view class="seg-item {{mode === 'CUSTOM' ? 'active' : ''}}" data-mode="CUSTOM" bindtap="setMode">{{t.splitCustom}}</view>
+        </view>
+      </view>
+
+      <block wx:if="{{mode === 'EQUAL'}}">
+        <view class="row between muted mb">
+          <text>{{t.participants}}</text>
+          <text class="link" bindtap="selectAll">{{t.selectAll}}</text>
+        </view>
+        <view wx:for="{{members}}" wx:key="id" class="row gap" style="padding:12rpx 0" data-index="{{index}}" bindtap="toggle">
+          <view class="check {{item.on ? 'on' : ''}}">{{item.on ? '✓' : ''}}</view>
+          <avatar user="{{item}}" size="{{52}}" />
+          <text class="flex1">{{item.name}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view wx:for="{{members}}" wx:key="id" class="row gap" style="padding:8rpx 0">
+          <avatar user="{{item}}" size="{{52}}" />
+          <text class="flex1 ellipsis">{{item.name}}</text>
+          <input class="input" style="width:220rpx;text-align:right" type="digit" placeholder="0" value="{{item.custom}}" data-index="{{index}}" bindinput="onCustom" />
+        </view>
+      </block>
+      <view wx:if="{{hint}}" class="small mt {{hintCls}}">{{hint}}</view>
+    </view>
+
+    <view class="card">
+      <view class="label">{{t.note}}</view>
+      <textarea class="textarea" value="{{note}}" maxlength="500" bindinput="onNote" />
+    </view>
+
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="btn btn-primary btn-block" disabled="{{busy}}" bindtap="submit">{{busy ? t.saving : t.submit}}</button>
+  </block>
+</view>
