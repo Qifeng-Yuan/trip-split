@@ -41,7 +41,10 @@ function SettingsInner({ me }: { me: Me }) {
         <Avatar user={me} size={48} />
         <div>
           <h1 className="text-xl font-bold">{me.displayName || me.username}</h1>
-          <p className="text-sm text-stone-500">@{me.username}</p>
+          <p className="text-sm text-stone-500">
+            @{me.username}
+            {me.email && ` · ${me.email}`}
+          </p>
         </div>
       </div>
 

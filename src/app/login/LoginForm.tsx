@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LangToggle } from "@/components/LangToggle";
+import { EmailForm } from "./EmailForm";
 
 type Status = { allowed: boolean; hasPassword: boolean } | null;
 
@@ -21,6 +22,7 @@ export function LoginForm({
   const [lookedUp, setStatus] = useState<Status>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<"username" | "email">("username");
 
   // Look up whether this is a whitelisted name and whether it already has a password.
   useEffect(() => {
@@ -62,65 +64,82 @@ export function LoginForm({
         <p className="mt-1 text-sm text-stone-500">{t("tagline")}</p>
       </div>
 
-      <form onSubmit={onSubmit} className="card space-y-4">
-        <div>
-          <label className="label" htmlFor="username">
-            {t("username")}
-          </label>
-          <input
-            id="username"
-            className="input"
-            autoComplete="username"
-            autoCapitalize="none"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-          {status && !status.allowed && username && (
-            <p className="mt-1 text-xs text-amber-600">{t("usernameNotAllowed")}</p>
-          )}
-        </div>
-        {firstLogin && (
-          <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">
-            {t("firstLoginHint", { username: username.trim().toLowerCase() })}
-          </p>
-        )}
-        <div>
-          <label className="label" htmlFor="password">
-            {t("password")}
-          </label>
-          <input
-            id="password"
-            type="password"
-            className="input"
-            autoComplete={firstLogin ? "new-password" : "current-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={firstLogin ? 6 : undefined}
-            required
-          />
-        </div>
-        {firstLogin && (
+      <div className="mb-3 grid grid-cols-2 rounded-xl bg-stone-200/70 p-1 text-sm">
+        {(["username", "email"] as const).map((k) => (
+          <button
+            type="button"
+            key={k}
+            onClick={() => setTab(k)}
+            className={`rounded-lg py-2 font-medium transition ${tab === k ? "bg-white shadow-sm" : "text-stone-600"}`}
+          >
+            {k === "username" ? t("tabUsername") : t("tabEmail")}
+          </button>
+        ))}
+      </div>
+
+      {tab === "email" ? (
+        <EmailForm callbackUrl={callbackUrl} />
+      ) : (
+        <form onSubmit={onSubmit} className="card space-y-4">
           <div>
-            <label className="label" htmlFor="confirm">
-              {t("confirmPassword")}
+            <label className="label" htmlFor="username">
+              {t("username")}
             </label>
             <input
-              id="confirm"
+              id="username"
+              className="input"
+              autoComplete="username"
+              autoCapitalize="none"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+            {status && !status.allowed && username && (
+              <p className="mt-1 text-xs text-amber-600">{t("usernameNotAllowed")}</p>
+            )}
+          </div>
+          {firstLogin && (
+            <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">
+              {t("firstLoginHint", { username: username.trim().toLowerCase() })}
+            </p>
+          )}
+          <div>
+            <label className="label" htmlFor="password">
+              {t("password")}
+            </label>
+            <input
+              id="password"
               type="password"
               className="input"
-              autoComplete="new-password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete={firstLogin ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={firstLogin ? 6 : undefined}
               required
             />
           </div>
-        )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="btn-primary w-full" disabled={busy}>
-          {busy ? t("loading") : firstLogin ? t("setPasswordAndLogin") : t("login")}
-        </button>
-      </form>
+          {firstLogin && (
+            <div>
+              <label className="label" htmlFor="confirm">
+                {t("confirmPassword")}
+              </label>
+              <input
+                id="confirm"
+                type="password"
+                className="input"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+              />
+            </div>
+          )}
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <button className="btn-primary w-full" disabled={busy}>
+            {busy ? t("loading") : firstLogin ? t("setPasswordAndLogin") : t("login")}
+          </button>
+        </form>
+      )}
 
       {githubEnabled && (
         <>

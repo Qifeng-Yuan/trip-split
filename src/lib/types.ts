@@ -84,7 +84,7 @@ export type Balances = {
   history: Settlement[];
 };
 
-export type Me = PublicUser & { hasPassword: boolean; hasGithub: boolean };
+export type Me = PublicUser & { hasPassword: boolean; hasGithub: boolean; email: string | null };
 
 export const userLabel = (u: Pick<PublicUser, "displayName" | "username"> | undefined) =>
   u ? u.displayName || u.username : "?";
