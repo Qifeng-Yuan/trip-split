@@ -164,6 +164,8 @@ const zh = {
   untitled: "未命名",
   removeRow: "删除这一笔",
   // settings
+  help: "帮助",
+  helpFirstTime: "第一次用？看看使用帮助 →",
   settings: "设置",
   displayName: "昵称",
   changePassword: "修改密码",
@@ -335,6 +337,8 @@ const en: Record<DictKey, string> = {
   batchEqualOnly: "Batch add splits equally. Add custom-split expenses one at a time.",
   untitled: "Untitled",
   removeRow: "Remove row",
+  help: "Help",
+  helpFirstTime: "New here? Read the quick guide →",
   settings: "Settings",
   displayName: "Display name",
   changePassword: "Change password",

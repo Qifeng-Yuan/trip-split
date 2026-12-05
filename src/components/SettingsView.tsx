@@ -48,6 +48,11 @@ function SettingsInner({ me }: { me: Me }) {
         </div>
       </div>
 
+      <Link href="/help" className="card flex items-center justify-between text-sm">
+        <span>❓ {t("help")}</span>
+        <span className="text-stone-400">›</span>
+      </Link>
+
       {msg && <p className={`text-sm ${msg.ok ? "text-brand-600" : "text-red-600"}`}>{msg.text}</p>}
 
       <form

@@ -20,6 +20,12 @@ export function Header({
           {t("appName")}
         </Link>
         <div className="flex items-center gap-1">
+          <Link href="/help" className="btn-ghost text-xs" title={t("help")}>
+            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-stone-400 text-[11px] font-semibold">
+              ?
+            </span>
+            <span className="hidden sm:inline">{t("help")}</span>
+          </Link>
           <LangToggle />
           <Link href="/settings" className="btn-ghost" title={t("settings")}>
             <Avatar
