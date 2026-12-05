@@ -1,0 +1,31 @@
+<view class="container">
+  <view class="card">
+    <view class="field">
+      <view class="label">{{t.destination}}</view>
+      <input class="input" value="{{destination}}" placeholder="{{t.destinationPlaceholder}}" maxlength="80" bindinput="onDest" />
+    </view>
+    <view class="row gap field">
+      <view class="flex1">
+        <view class="label">{{t.startDate}}</view>
+        <picker mode="date" value="{{startDate}}" bindchange="onStart">
+          <view class="picker">{{startDate || t.notSet}}</view>
+        </picker>
+      </view>
+      <view class="flex1">
+        <view class="label">{{t.endDate}}</view>
+        <picker mode="date" value="{{endDate}}" start="{{startDate}}" bindchange="onEnd">
+          <view class="picker">{{endDate || t.notSet}}</view>
+        </picker>
+      </view>
+    </view>
+    <view wx:if="{{startDate || endDate}}" class="muted link mb" bindtap="clearDates">✕ {{t.notSet}}</view>
+    <view class="field">
+      <view class="label">{{t.defaultCurrency}}</view>
+      <picker range="{{currencies}}" value="{{currencyIndex}}" bindchange="onCurrency">
+        <view class="picker">{{currencies[currencyIndex]}}</view>
+      </picker>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="btn btn-primary btn-block" disabled="{{busy}}" bindtap="submit">{{busy ? t.saving : (id ? t.save : t.create)}}</button>
+  </view>
+</view>

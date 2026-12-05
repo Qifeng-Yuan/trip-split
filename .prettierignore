@@ -1,4 +1,6 @@
 .next
 node_modules
-prisma/migrations
+drizzle/meta
 package-lock.json
+miniprogram-app/miniprogram/utils/shared.js
+miniprogram-app/cloudfunctions/api/shared.js

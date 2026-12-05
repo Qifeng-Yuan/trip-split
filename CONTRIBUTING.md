@@ -35,6 +35,7 @@ docs: 补充 Neon 配置步骤
 - 输入用 zod 校验（`src/lib/validators.ts`）；API 错误返回 `{ error: "snake_case_code" }`，前端在 `src/i18n/dict.ts` 的 `errorMessages` 里翻译。
 - **所有界面文字都走 i18n**：在 `dict.ts` 里同时加中文和英文（TypeScript 会检查英文是否漏了 key）。
 - 改表结构：改 `src/db/schema.ts` → `npm run db:generate` → 提交生成的 `drizzle/` 迁移文件。不要手改已合并的迁移。
+- 小程序（`miniprogram-app/`）与网页版共用 `src/lib` 的纯函数：修改后运行 `npm run mp:shared` 重新生成并一起提交（CI 会检查）。
 - 格式化：Prettier（`npm run format`），2 空格缩进。
 
 ## 密钥 Secrets

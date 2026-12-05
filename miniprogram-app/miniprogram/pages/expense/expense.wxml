@@ -1,0 +1,41 @@
+<view class="container">
+  <view wx:if="{{!loaded}}" class="muted center">{{t.loading}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <block wx:if="{{e}}">
+    <view class="card">
+      <view class="row between">
+        <view class="flex1">
+          <view class="h1">{{e.title}}</view>
+          <view class="muted mt">{{meta}}</view>
+          <view wx:if="{{createdByText}}" class="muted small">{{createdByText}}</view>
+        </view>
+        <view class="big-amount">{{amountText}}</view>
+      </view>
+      <view wx:if="{{e.note}}" class="tip mt" style="background:#f5f5f4;color:#57534e">{{e.note}}</view>
+    </view>
+
+    <view class="card">
+      <view class="row between mb">
+        <text class="h2" style="margin:0">{{t.shares}} · {{modeText}}</text>
+        <text wx:if="{{canTick && hasOwed}}" class="link small" bindtap="tickAll">{{allSettled ? t.untickAll : t.tickAll}}</text>
+      </view>
+      <view wx:for="{{shares}}" wx:key="userId" class="row gap" style="padding:16rpx 0;border-top:1rpx solid #f0efee"
+        data-user="{{item.userId}}" data-settled="{{item.settled}}" data-pending="{{item.pending}}" data-payer="{{item.isPayer}}" bindtap="tickOne">
+        <view wx:if="{{canTick && !item.isPayer}}" class="check {{item.settled ? 'on' : ''}} {{item.pending ? 'disabled' : ''}}">{{item.settled ? '✓' : ''}}</view>
+        <view wx:else style="width:44rpx"></view>
+        <avatar user="{{item.member}}" size="{{56}}" />
+        <text class="flex1 ellipsis">{{item.name}}</text>
+        <text class="bold">{{item.amount}}</text>
+        <text class="small {{item.cls}}" style="width:110rpx;text-align:right">{{item.status}}</text>
+      </view>
+    </view>
+
+    <block wx:if="{{isPublisher}}">
+      <view wx:if="{{locked}}" class="muted small mb">{{t.lockedHint}}</view>
+      <view class="row gap">
+        <button class="btn btn-secondary flex1" disabled="{{locked || busy}}" bindtap="edit">{{t.edit}}</button>
+        <button class="btn btn-danger flex1" disabled="{{locked || busy}}" bindtap="remove">{{t.delete}}</button>
+      </view>
+    </block>
+  </block>
+</view>

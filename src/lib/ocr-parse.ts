@@ -89,7 +89,7 @@ export function detectMerchant(text: string): string | null {
 
 export function parseOcrText(raw: string): OcrSuggestion {
   // Tesseract often inserts spaces between CJK characters; drop them.
-  const text = raw.replace(/(?<=[一-鿿])\s+(?=[一-鿿])/g, "");
+  const text = raw.replace(/(?<=[一-鿿])[ \t]+(?=[一-鿿])/g, "");
   const amounts: string[] = [];
   for (const m of text.matchAll(STRONG_AMOUNT)) pushUnique(amounts, m[2]);
   for (const m of text.matchAll(KEYWORD_AMOUNT)) pushUnique(amounts, m[2]);

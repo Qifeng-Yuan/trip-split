@@ -22,4 +22,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Mini program shared code is up to date
+        run: npm run mp:shared && git diff --exit-code miniprogram-app
       - run: npm run build:app

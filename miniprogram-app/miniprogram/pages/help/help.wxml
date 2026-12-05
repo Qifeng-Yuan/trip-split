@@ -1,0 +1,13 @@
+<view class="container">
+  <view class="muted mb" style="line-height:1.6">{{c.intro}}</view>
+  <view wx:for="{{c.sections}}" wx:key="title" wx:for-item="s" wx:for-index="si" class="card">
+    <view class="h2">{{s.icon}} {{si + 1}}. {{s.title}}</view>
+    <view wx:for="{{s.steps}}" wx:key="*this" class="row" style="align-items:flex-start;margin-bottom:16rpx;line-height:1.6">
+      <view class="step-no">{{index + 1}}</view>
+      <view class="flex1">{{item}}</view>
+    </view>
+    <view wx:if="{{s.tips}}" class="tip">
+      <view wx:for="{{s.tips}}" wx:key="*this">💡 {{item}}</view>
+    </view>
+  </view>
+</view>

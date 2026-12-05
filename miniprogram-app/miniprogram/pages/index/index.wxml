@@ -1,0 +1,39 @@
+<view class="container">
+  <view class="row between mb">
+    <view class="h1">{{t.myTrips}}</view>
+    <view class="row gap">
+      <text class="link" bindtap="goHelp">{{t.help}}</text>
+      <text class="link" bindtap="goProfile">{{t.profile}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{needsProfile}}" class="card row between" bindtap="goProfile">
+    <text class="flex1">{{t.setProfileHint}}</text>
+    <text class="link">{{t.goSet}} ›</text>
+  </view>
+
+  <button class="btn btn-primary btn-block mb" bindtap="newTrip">{{t.newTrip}}</button>
+
+  <view wx:if="{{loading}}" class="muted center">{{t.loading}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{!loading && !error && groups.length === 0}}" class="card center muted">
+    <view>{{t.noTrips}}</view>
+    <view class="link mt" bindtap="goHelp">{{t.help}} →</view>
+  </view>
+
+  <view wx:for="{{groups}}" wx:key="id" class="card row between" data-id="{{item.id}}" bindtap="openGroup">
+    <view class="flex1">
+      <view class="bold" style="font-size:32rpx">{{item.destination}}</view>
+      <view class="muted mt">{{item.meta}}</view>
+    </view>
+    <text wx:if="{{item.badge}}" class="badge">{{item.badge}}</text>
+  </view>
+
+  <view class="card">
+    <view class="label">{{t.joinWithCode}}</view>
+    <view class="row gap">
+      <input class="input flex1" value="{{code}}" placeholder="{{t.inviteCode}}" bindinput="onCode" confirm-type="done" bindconfirm="joinByCode" />
+      <button class="btn btn-secondary" bindtap="joinByCode">{{t.join}}</button>
+    </view>
+  </view>
+</view>

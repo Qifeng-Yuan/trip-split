@@ -1,0 +1,71 @@
+<view class="container" style="padding-bottom:240rpx">
+  <view wx:if="{{!loaded}}" class="muted center">{{t.loading}}</view>
+  <block wx:else>
+    <view class="card">
+      <view class="h2" style="margin-bottom:4rpx">{{t.batchDefaults}}</view>
+      <view class="muted small mb">{{t.batchDefaultsHint}}</view>
+      <view class="row gap field">
+        <view class="flex1">
+          <view class="label small">{{t.payer}}</view>
+          <picker range="{{memberNames}}" value="{{payerIndex}}" bindchange="onPayer"><view class="picker ellipsis">{{memberNames[payerIndex]}}</view></picker>
+        </view>
+        <view class="flex1">
+          <view class="label small">{{t.date}}</view>
+          <picker mode="date" value="{{spentAt}}" bindchange="onDate"><view class="picker">{{spentAt}}</view></picker>
+        </view>
+        <view style="width:170rpx">
+          <view class="label small">{{t.currency}}</view>
+          <picker range="{{currencies}}" value="{{currencyIndex}}" bindchange="onCurrency"><view class="picker">{{currencies[currencyIndex]}}</view></picker>
+        </view>
+      </view>
+      <view class="label small">{{t.participants}}</view>
+      <view>
+        <text wx:for="{{defaultChips}}" wx:key="id" class="chip {{item.all ? 'all' : ''}} {{item.on ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleDefault">{{item.name}}</text>
+      </view>
+      <view class="muted small">{{t.batchEqualOnly}}</view>
+    </view>
+
+    <view class="card">
+      <view class="h2" style="margin-bottom:4rpx">{{t.batchPasteTitle}}</view>
+      <view class="muted small mb">{{t.batchPasteHint}}</view>
+      <textarea class="textarea" value="{{paste}}" placeholder="{{t.batchPastePlaceholder}}" maxlength="-1" bindinput="onPaste" />
+      <view class="row gap mt">
+        <button class="btn btn-secondary flex1" disabled="{{!paste}}" bindtap="parsePaste">{{t.batchParse}}</button>
+        <button class="btn btn-secondary flex1" disabled="{{!!scanText}}" bindtap="scanMany">{{scanText || t.batchScan}}</button>
+      </view>
+      <view wx:if="{{notice}}" class="amber small mt">{{notice}}</view>
+    </view>
+
+    <view class="h2">{{rowsTitle}}</view>
+    <view wx:for="{{rows}}" wx:key="key" class="card" style="{{item.error ? 'border-color:#fca5a5;background:#fef2f2' : ''}}">
+      <view class="row gap">
+        <text class="muted small" style="width:32rpx">{{index + 1}}</text>
+        <input class="input flex1" value="{{item.title}}" placeholder="{{t.expenseTitlePlaceholder}}" maxlength="100" data-key="{{item.key}}" bindinput="onRowTitle" />
+        <input class="input bold" style="width:190rpx;text-align:right" type="digit" value="{{item.amount}}" placeholder="0.00" data-key="{{item.key}}" bindinput="onRowAmount" />
+        <text class="muted" data-key="{{item.key}}" bindtap="removeRow">✕</text>
+      </view>
+      <view class="row between mt" style="padding-left:48rpx">
+        <text class="small flex1 {{item.overridden ? 'green' : 'muted'}}">{{item.summary}}</text>
+        <text class="link small" data-key="{{item.key}}" bindtap="toggleOpen">{{item.open ? t.collapse : t.adjust}}</text>
+      </view>
+      <view wx:if="{{item.open}}" class="mt" style="background:#f5f5f4;border-radius:20rpx;padding:20rpx">
+        <view class="row gap mb">
+          <picker class="flex1" range="{{memberNames}}" value="{{item.v.payerIndex}}" data-key="{{item.key}}" bindchange="onRowPayer"><view class="picker ellipsis">{{memberNames[item.v.payerIndex]}}</view></picker>
+          <picker class="flex1" mode="date" value="{{item.v.spentAt}}" data-key="{{item.key}}" bindchange="onRowDate"><view class="picker">{{item.v.spentAt}}</view></picker>
+          <picker style="width:170rpx" range="{{currencies}}" value="{{item.v.currencyIndex}}" data-key="{{item.key}}" bindchange="onRowCurrency"><view class="picker">{{item.v.currency}}</view></picker>
+        </view>
+        <text wx:for="{{item.chips}}" wx:for-item="c" wx:key="id" class="chip {{c.all ? 'all' : ''}} {{c.on ? 'on' : ''}}" data-key="{{item.key}}" data-id="{{c.id}}" catchtap="toggleRowChip">{{c.name}}</text>
+      </view>
+      <view wx:if="{{item.error}}" class="error" style="padding-left:48rpx">{{item.error}}</view>
+    </view>
+    <button class="btn btn-secondary btn-block" disabled="{{rows.length >= 50}}" bindtap="addRow">{{t.addRow}}</button>
+  </block>
+</view>
+
+<view wx:if="{{loaded}}" class="footer">
+  <view class="flex1">
+    <view><text class="muted">{{t.batchTotal}} </text><text class="bold">{{totalText}}</text></view>
+    <view wx:if="{{error}}" class="red small ellipsis">{{error}}</view>
+  </view>
+  <button class="btn btn-primary" disabled="{{busy || filledCount === 0}}" bindtap="submit">{{busy ? t.saving : submitText}}</button>
+</view>

@@ -1,0 +1,12 @@
+.av {
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: block;
+}
+.av-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 600;
+}
