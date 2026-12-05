@@ -41,9 +41,17 @@ function SettingsInner({ me }: { me: Me }) {
         <Avatar user={me} size={48} />
         <div>
           <h1 className="text-xl font-bold">{me.displayName || me.username}</h1>
-          <p className="text-sm text-stone-500">@{me.username}</p>
+          <p className="text-sm text-stone-500">
+            @{me.username}
+            {me.email && ` · ${me.email}`}
+          </p>
         </div>
       </div>
+
+      <Link href="/help" className="card flex items-center justify-between text-sm">
+        <span>❓ {t("help")}</span>
+        <span className="text-stone-400">›</span>
+      </Link>
 
       {msg && <p className={`text-sm ${msg.ok ? "text-brand-600" : "text-red-600"}`}>{msg.text}</p>}
 

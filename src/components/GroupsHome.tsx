@@ -48,7 +48,12 @@ export function GroupsHome() {
       {isLoading && <p className="text-sm text-stone-500">{t("loading")}</p>}
       {error && <p className="text-sm text-red-600">{errorText(error.code)}</p>}
       {data && data.groups.length === 0 && !creating && (
-        <p className="card text-center text-sm text-stone-500">{t("noTrips")}</p>
+        <div className="card space-y-2 text-center text-sm text-stone-500">
+          <p>{t("noTrips")}</p>
+          <Link href="/help" className="font-medium text-brand-600">
+            {t("helpFirstTime")}
+          </Link>
+        </div>
       )}
 
       <ul className="space-y-3">

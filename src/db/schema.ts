@@ -25,6 +25,8 @@ export const users = pgTable("users", {
   displayName: text("display_name"),
   avatarUrl: text("avatar_url"),
   githubId: text("github_id").unique(),
+  /** Lower-cased; set for users who registered with email + password (not verified). */
+  email: text("email").unique(),
   /** Null until a whitelisted username logs in for the first time and sets one. */
   passwordHash: text("password_hash"),
   createdAt: createdAt(),

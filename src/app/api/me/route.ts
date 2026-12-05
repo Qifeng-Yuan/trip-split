@@ -14,6 +14,7 @@ export const GET = route(async ({ userId }) => {
       avatarUrl: u.avatarUrl,
       hasPassword: Boolean(u.passwordHash),
       hasGithub: Boolean(u.githubId),
+      email: u.email,
     },
   };
 });
