@@ -1,116 +1,117 @@
-# 🧳 Trip Split · 旅行 AA
+# 🧳 Trip Split
 
-和朋友一起旅行的记账 AA 小工具。中英文双语，手机优先。
-A small bilingual (中文 / English) expense-splitting app for trips with friends.
+**English** | [简体中文](./README.zh-CN.md)
 
-**Stack:** Next.js 16 (App Router, React 19) · REST API route handlers · PostgreSQL (Neon) + Drizzle ORM · Auth.js v5 · Tailwind CSS v4 · Tesseract.js (in-browser OCR)
+A small bilingual (English / Chinese) expense-splitting app for trips with friends. Mobile-first.
+
+**Stack:** Next.js 16 (App Router, React 19) · REST API route handlers · PostgreSQL (Neon) + Drizzle ORM · Auth.js v5 · Tailwind CSS v4 · Tesseract.js (in-browser OCR) · deployed on Vercel
 
 ---
 
-> 📱 还有**微信小程序版**（大陆可直接使用），代码和上线步骤见 [`miniprogram-app/`](./miniprogram-app/README.md)。
+> 📱 There is also a **WeChat mini program version** (usable directly in mainland China). See [`miniprogram-app/`](./miniprogram-app/README.md) for the code and launch steps.
 
-## 功能 Features
+## Features
 
-|              |                                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **登录**     | 三种方式：① GitHub 登录（任何人）② 邮箱 + 密码注册（任何人，不需要验证码，注册后直接登录）③ 白名单用户名（默认 `yqf / wyk / zyf / hkw`），**首次登录时自己设置密码**    |
-| **群组**     | 标题 = 目的地 + 起止日期，任何成员可改；每个群有默认币种                                                                                                                |
-| **拉人**     | 搜索用户名直接添加，或分享邀请链接 / 邀请码                                                                                                                             |
-| **记账**     | 付款人默认自己，也可以替别人记；每笔可选币种（不做汇率换算）                                                                                                            |
-| **分摊**     | 选参与人均分（余数分给前几位，保证加总精确）或自定义每人金额（加总必须等于总额）                                                                                        |
-| **批量添加** | 一次记多笔：统一设默认付款人 / 日期 / 币种 / 参与人，单笔可调整；支持粘贴文字（每行「说明 金额」，可加 `@用户名` 指定付款人）和一次识别多张截图；全部校验通过才一起保存 |
-| **识图**     | 拍照 / 截图 → 浏览器内 Tesseract.js 识别中英文 → 预填金额、日期、商户 → 核对后提交（图片不上传）                                                                        |
-| **余额**     | 每个币种分别计算，与每个人两两轧差：「我要转给 X 多少 / X 要转给我多少」                                                                                                |
-| **结清**     | ① 发布者或付款人按人打勾 ② 整笔一次打勾 ③ 欠款方点「我已转账」→ 收款方确认后，两人间所有未结明细一起结清；收款方也可直接点「已收到」                                    |
+|                 |                                                                                                                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Sign-in**     | Three options: ① GitHub sign-in (anyone) ② email + password sign-up (anyone, no verification code, signed in right after sign-up) ③ whitelisted usernames (default `yqf / wyk / zyf / hkw`), who **set their own password on first sign-in**                                                                 |
+| **Groups**      | Title = destination + start and end dates, editable by any member; each group has a default currency                                                                                                                                                                                                         |
+| **Invites**     | Add people by searching their username, or share an invite link / invite code                                                                                                                                                                                                                                |
+| **Expenses**    | The payer defaults to you, but you can also record for someone else; each expense can use its own currency (no exchange-rate conversion)                                                                                                                                                                     |
+| **Splitting**   | Split evenly among selected participants (any remainder goes to the first few, so totals add up exactly) or set a custom amount per person (must sum to the total)                                                                                                                                           |
+| **Batch add**   | Record many expenses at once: set a default payer / date / currency / participants, then adjust individual rows; paste text (one `description amount` per line, add `@username` to set the payer) or recognize several screenshots at once; everything is saved together only after all rows pass validation |
+| **Receipt OCR** | Take a photo / screenshot → Tesseract.js recognizes Chinese and English in the browser → pre-fills amount, date, and merchant → review and submit (images are never uploaded)                                                                                                                                |
+| **Balances**    | Computed separately per currency and netted pairwise with each person: "I owe X …" / "X owes me …"                                                                                                                                                                                                           |
+| **Settling up** | ① The creator or payer ticks off people one by one ② tick off a whole expense at once ③ the debtor taps "I've paid" → once the payee confirms, all open items between the two are settled together; the payee can also tap "Received" directly                                                               |
 
-## 结算规则 How settling works
+## How settling works
 
-- 每笔账单拆成「分摊明细」（每个参与者一行）。付款人自己的那份不算欠款。
-- **未结清**的明细才计入余额；被「我已转账」覆盖、待确认的明细暂时不计入，单独显示在「待确认」里。
-- 两人之间按币种轧差：A 欠 B ¥100、B 欠 A ¥30 → 显示 A 需转给 B ¥70。确认后这些明细（双向）全部标记为已结清。
-- 账单一旦有明细被结清或处于待确认，就**不能再修改或删除**（先取消勾选即可）。
-- 只有发布者能修改 / 删除账单；发布者和付款人都能打勾。
-- 有未结清账目的成员不能退群或被移除。
+- Each expense is split into **share items** (one row per participant). The payer's own share does not count as a debt.
+- Only **unsettled** items count toward balances. Items covered by an "I've paid" that is awaiting confirmation are excluded for now and shown separately under **Pending**.
+- Balances between two people are netted per currency: if A owes B ¥100 and B owes A ¥30, A is shown as owing B ¥70. Once confirmed, all of these items (in both directions) are marked settled.
+- Once any item of an expense is settled or pending, the expense **can no longer be edited or deleted** (untick it first).
+- Only the creator can edit / delete an expense; both the creator and the payer can tick items off.
+- Members with unsettled items cannot leave or be removed from a group.
 
-## 本地开发 Local development
+## Local development
 
-需要 Node 20+ 和一个 Postgres 数据库（本地或 Neon 都行）。
+You need Node 20+ and a Postgres database (local or Neon).
 
 ```bash
 npm install
-cp .env.example .env          # 填 DATABASE_URL / AUTH_SECRET 等
-npm run db:migrate            # 建表
+cp .env.example .env          # fill in DATABASE_URL / AUTH_SECRET, etc.
+npm run db:migrate            # create tables
 npm run dev                   # http://localhost:3000
 ```
 
-GitHub 登录是可选的：不填 `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` 时登录页只显示用户名登录。
+GitHub sign-in is optional: if `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` are not set, the sign-in page only shows username sign-in.
 
-常用命令：
+Common commands:
 
 ```bash
-npm test            # 单元测试（分摊、轧差、金额、OCR 解析）
+npm test            # unit tests (splitting, netting, amounts, OCR parsing)
 npm run lint        # ESLint
 npm run typecheck   # tsc
-npm run db:generate # 修改 src/db/schema.ts 后生成新迁移
+npm run db:generate # generate a new migration after editing src/db/schema.ts
 ```
 
-## 部署到 Vercel + Neon
+## Deploying to Vercel + Neon
 
-1. **Neon**：在 [neon.tech](https://neon.tech) 新建项目，或在 Vercel 项目的 _Storage_ 里一键添加 Neon（会自动注入 `DATABASE_URL` 和 `DATABASE_URL_UNPOOLED`）。
-2. **Vercel**：_Add New → Project_ → 导入 `trip-split` 仓库，框架选 Next.js（默认）。
-3. **GitHub OAuth App**：GitHub → Settings → Developer settings → OAuth Apps → New
-   - Homepage URL：`https://<你的域名>.vercel.app`
-   - Authorization callback URL：`https://<你的域名>.vercel.app/api/auth/callback/github`
-4. 在 Vercel → Settings → Environment Variables 填：
+1. **Neon**: create a project at [neon.tech](https://neon.tech), or add Neon with one click under _Storage_ in your Vercel project (this injects `DATABASE_URL` and `DATABASE_URL_UNPOOLED` automatically).
+2. **Vercel**: _Add New → Project_ → import the `trip-split` repository and choose Next.js as the framework (the default).
+3. **GitHub OAuth App**: GitHub → Settings → Developer settings → OAuth Apps → New
+   - Homepage URL: `https://<your-domain>.vercel.app`
+   - Authorization callback URL: `https://<your-domain>.vercel.app/api/auth/callback/github`
+4. In Vercel → Settings → Environment Variables, set:
 
-   | 变量                                    | 说明                                          |
-   | --------------------------------------- | --------------------------------------------- |
-   | `DATABASE_URL`                          | Neon 连接串（pooled）                         |
-   | `DATABASE_URL_UNPOOLED`                 | Neon 直连串（迁移用）                         |
-   | `AUTH_SECRET`                           | `openssl rand -base64 32`                     |
-   | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | 第 3 步拿到的                                 |
-   | `ALLOWED_USERNAMES`                     | `yqf,wyk,zyf,hkw`（以后加人改这里再重新部署） |
+   | Variable                                | Description                                                     |
+   | --------------------------------------- | --------------------------------------------------------------- |
+   | `DATABASE_URL`                          | Neon connection string (pooled)                                 |
+   | `DATABASE_URL_UNPOOLED`                 | Neon direct connection string (used for migrations)             |
+   | `AUTH_SECRET`                           | `openssl rand -base64 32`                                       |
+   | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | From step 3                                                     |
+   | `ALLOWED_USERNAMES`                     | `yqf,wyk,zyf,hkw` (to add people later, edit this and redeploy) |
 
-5. 部署。构建命令 `npm run build` 会先跑 `drizzle-kit migrate` 自动建表 / 升级表结构。
+5. Deploy. The build command `npm run build` runs `drizzle-kit migrate` first, creating or upgrading tables automatically.
 
-## 项目结构 Project layout
+## Project layout
 
 ```
 src/
   app/
-    api/            REST 后端（route handlers）
-    (app)/          需要登录的页面
-    login/ join/    登录页、邀请链接落地页
-  components/       React 客户端组件（group/、expense/ …）
-  db/               Drizzle schema + 连接
-  server/           业务逻辑（groups / expenses / settlements）
-  lib/              纯函数：金额、分摊、轧差、OCR 解析、校验
-  i18n/             中英文字典 + Provider
-drizzle/            SQL 迁移
-miniprogram-app/    微信小程序版（原生小程序 + 云开发）
-scripts/            构建脚本（小程序共享代码）
-tests/              Vitest 单元测试
+    api/            REST backend (route handlers)
+    (app)/          pages that require sign-in
+    login/ join/    sign-in page, invite-link landing page
+  components/       React client components (group/, expense/ …)
+  db/               Drizzle schema + connection
+  server/           business logic (groups / expenses / settlements)
+  lib/              pure functions: amounts, splitting, netting, OCR parsing, validation
+  i18n/             Chinese and English dictionaries + provider
+drizzle/            SQL migrations
+miniprogram-app/    WeChat mini program version (native mini program + cloud development)
+scripts/            build scripts (shared code for the mini program)
+tests/              Vitest unit tests
 ```
 
-## API 一览
+## API overview
 
-| Method               | Path                              | 说明                                                                             |
-| -------------------- | --------------------------------- | -------------------------------------------------------------------------------- |
-| GET / POST           | `/api/groups`                     | 我的群组 / 新建                                                                  |
-| GET / PATCH / DELETE | `/api/groups/:id`                 | 详情 / 改标题 / 删除（创建者）                                                   |
-| POST                 | `/api/groups/:id/members`         | 按用户名加人                                                                     |
-| DELETE               | `/api/groups/:id/members/:userId` | 退群 / 移除                                                                      |
-| POST                 | `/api/groups/:id/invite`          | 重新生成邀请码                                                                   |
-| POST                 | `/api/join/:code`                 | 通过邀请码加入                                                                   |
-| GET / POST           | `/api/groups/:id/expenses`        | 账单列表 / 新建                                                                  |
-| GET / PUT / DELETE   | `/api/expenses/:id`               | 账单详情 / 修改 / 删除                                                           |
-| POST                 | `/api/groups/:id/expenses/batch`  | 批量新建 `{ expenses: [...] }`，最多 50 笔，全部成功或全部失败，出错时返回 `row` |
-| POST                 | `/api/expenses/:id/settle`        | 打勾 `{ userId?, settled }`，不带 userId = 整笔                                  |
-| GET                  | `/api/groups/:id/balances`        | 我的两两余额、群组概览、待确认、记录                                             |
-| POST                 | `/api/groups/:id/settlements`     | 「我已转账」/「已收到」`{ counterpartId, currency }`                             |
-| POST                 | `/api/settlements/:id`            | `{ action: confirm \| reject \| cancel }`                                        |
-| GET                  | `/api/users?q=`                   | 搜索用户                                                                         |
+| Method               | Path                              | Description                                                                          |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------ |
+| GET / POST           | `/api/groups`                     | My groups / create a group                                                           |
+| GET / PATCH / DELETE | `/api/groups/:id`                 | Details / rename / delete (creator only)                                             |
+| POST                 | `/api/groups/:id/members`         | Add a member by username                                                             |
+| DELETE               | `/api/groups/:id/members/:userId` | Leave / remove a member                                                              |
+| POST                 | `/api/groups/:id/invite`          | Regenerate the invite code                                                           |
+| POST                 | `/api/join/:code`                 | Join via invite code                                                                 |
+| GET / POST           | `/api/groups/:id/expenses`        | List expenses / create an expense                                                    |
+| GET / PUT / DELETE   | `/api/expenses/:id`               | Expense details / update / delete                                                    |
+| POST                 | `/api/groups/:id/expenses/batch`  | Batch create `{ expenses: [...] }`, up to 50, all-or-nothing; returns `row` on error |
+| POST                 | `/api/expenses/:id/settle`        | Tick off `{ userId?, settled }`; without `userId` = the whole expense                |
+| GET                  | `/api/groups/:id/balances`        | My pairwise balances, group overview, pending items, history                         |
+| POST                 | `/api/groups/:id/settlements`     | "I've paid" / "Received" `{ counterpartId, currency }`                               |
+| POST                 | `/api/settlements/:id`            | `{ action: confirm \| reject \| cancel }`                                            |
+| GET                  | `/api/users?q=`                   | Search users                                                                         |
 
-## 贡献 Contributing
+## Contributing
 
-见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
